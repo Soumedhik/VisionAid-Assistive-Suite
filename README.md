@@ -1,74 +1,139 @@
-# Project Title: Assistive System for Blind People (Money Counting and Obstacle Detection)
+# VisionAid Assistive Suite
 
-## Overview
-The **Assistive System for Blind People** is designed to address two critical challenges faced by visually impaired individuals: **money counting** and **obstacle detection**. The system combines computer vision and machine learning techniques to provide real-time assistance to blind users.
+[![Python Version](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+VisionAid Assistive Suite is a dual Streamlit application that helps blind and low-vision users with two everyday tasks: identifying Indian currency notes and detecting nearby obstacles with depth-aware warnings. The project packages reusable modules, notebooks, and scripts so you can extend or deploy the experience on your own hardware.
 
 ## Features
-1. **Obstacle Detection:**
-   - Utilizes **YOLOv9** (You Only Look Once) for real-time object detection.
-   - **MIDAS** (Monocular Depth Estimation in Real-time) estimates the depth of detected objects.
-   - Warns the user if an object is too close, helping them avoid collisions.
 
-2. **Currency Reader:**
-   - Custom **ResNet50** model trained to recognize **Indian currency notes**.
-   - Predicts the denomination of currency notes held by the user.
-   - Provides an audio output of the detected currency value.
-
-3. **Money Counter:**
-   - Given a target amount (e.g., "I need 150 rupees"), the system identifies the positions of currency notes.
-   - Guides the user to take out the specific notes needed to meet the target amount.
+- **Currency counting assistant** – Classifies uploaded note images with a TensorFlow/Keras model and matches them against audio instructions such as “I need 350 rupees.”
+- **Obstacle awareness** – Combines YOLOv9 object detection with MiDaS depth estimation to highlight objects that are too close for comfort.
+- **Reusable building blocks** – Modular Python packages (`src/`) expose prediction, transcription, and depth utilities beyond the Streamlit UI.
+- **Experimentation ready** – Curated notebooks document training and prototyping workflows for future improvements.
 
 ## Installation
-1. Clone this repository:
+
+1. Clone the repository and enter the project directory:
    ```bash
-   git clone https://github.com/your-username/assistive-system-for-blind.git
-   cd assistive-system-for-blind
+   git clone https://github.com/<your-username>/visionaid-assistive-suite.git
+   cd visionaid-assistive-suite
    ```
-2. Install the required dependencies:
+2. Create and activate a virtual environment (recommended):
+   ```bash
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1  # PowerShell on Windows
    ```
+3. Install the dependencies:
+   ```bash
+   pip install --upgrade pip
    pip install -r requirements.txt
    ```
+
 ## Usage
-1. Run the obstacle detection module:
-   ```bash
-    streamlit run obstacle_detection.py
-   ```
-2. Run the currency reader module:
-   ```bash
-   streamlit currency_reader.py
-   ```
 
-## Future Enhancements
-- **Implement Voice Alerts:** Enhance the obstacle detection module by incorporating voice alerts. For instance, when an object is detected ahead, the system can audibly announce, "Object detected! Please change your path."
-- **Explore Additional Currency Recognition Models:** Investigate other pre-trained models or custom architectures to improve the accuracy of currency recognition. Consider ensemble methods or fine-tuning on a larger dataset for better performance.
-- **Video-Based Obstacle Detection:** Extend the obstacle detection capabilities from static images to real-time video streams. Utilize video frames to identify obstacles and provide timely warnings to the user.
-- **Dynamic Currency Prediction:** Currently, currency recognition is based on static images. Enhance the system to predict currency denominations from live video feeds, allowing blind users to identify money in real time.
+### Streamlit applications
 
-## Results and Visuals
+Run either app from the repository root:
 
+```bash
+streamlit run src/apps/currency_reader_app.py
+streamlit run src/apps/obstacle_detection_app.py
+```
 
-### Obstacle Detection
-#### Image Provided
-![gettyimages-928538518-640x640](https://github.com/Mochoye/assistive-system-for-blind/assets/95351969/6e1a7fa5-2443-458b-a8a0-674f5c471330)
-#### HeatMap for Depth Estimation (Midas)
-![heatmap](https://github.com/Mochoye/assistive-system-for-blind/assets/95351969/6cfcc9cc-44dd-4ba2-b783-4832a9dd9bd2)
-#### Object Detection(Yolov9)
-![BoundingBox](https://github.com/Mochoye/assistive-system-for-blind/assets/95351969/533061d6-3bb2-4383-b8a9-41321a8d556e)
-#### Obstacle Detection
-![Screenshot](https://github.com/Mochoye/assistive-system-for-blind/assets/95351969/9d212527-c879-43c1-8cf3-1ad924af55da)
+- **Currency Assistant:** upload one or more note images (`.jpg`, `.jpeg`, `.png`). Optionally attach a short audio clip with the desired cash amount; the app will suggest which notes to present.
+- **Obstacle Detection:** upload an image to receive YOLOv9 annotations and MiDaS-derived depth measurements. Adjust the slider to control the warning threshold.
 
+### Currency batch prediction script
 
-## Conclusion
+```bash
+python scripts/predict_currency_folder.py path/to/folder
+```
 
-This Assistive System for Blind People represents a significant step toward improving the quality of life for visually impaired individuals. By combining obstacle detection, currency recognition, and money counting, we aim to empower blind users with greater independence and confidence.
+The script prints the predicted denomination for every supported image in the folder.
 
-Feel free to contribute to this open-source project and make a positive impact in the lives of those who need it most! 🌟
+### Using the currency module programmatically
 
+```python
+from src.currency.predictor import load_default_predictor
+
+predictor = load_default_predictor()
+denomination = predictor.predict_denomination("sample_note.jpg")
+print(f"Detected: {denomination} ₹")
+```
+
+## Folder Structure
+
+```
+visionaid-assistive-suite/
+├── .gitignore
+├── LICENSE
+├── README.md
+├── requirements.txt
+├── data/
+│   ├── .gitkeep
+│   └── models/
+│       ├── .gitkeep
+│       └── indian_currency_classifier_early_stopping.h5  # Large model artifact (ignored by git)
+├── docs/
+│   ├── README.md
+│   └── architecture_overview.md
+├── notebooks/
+│   ├── README.md
+│   ├── currency_model_training.ipynb
+│   ├── currency_reader_app_exploration.ipynb
+│   └── obstacle_detection_pipeline.ipynb
+├── scripts/
+│   ├── README.md
+│   └── predict_currency_folder.py
+├── src/
+│   ├── __init__.py
+│   ├── apps/
+│   │   ├── __init__.py
+│   │   ├── currency_reader_app.py
+│   │   └── obstacle_detection_app.py
+│   ├── audio/
+│   │   ├── __init__.py
+│   │   └── transcription.py
+│   ├── currency/
+│   │   ├── __init__.py
+│   │   └── predictor.py
+│   └── obstacle_detection/
+│       ├── __init__.py
+│       ├── depth_utils.py
+│       └── pipeline.py
+└── tests/
+    └── README.md
+```
+
+## Dependencies & Environment
+
+- Python 3.10 or later.
+- TensorFlow/Keras for the currency classifier.
+- Ultralytics YOLOv9, PyTorch, and MiDaS for obstacle detection.
+- Streamlit for user interfaces and OpenAI Whisper for audio transcription.
+
+Large artifacts (for example, the `.h5` Keras model) should live in `data/models/` and can be distributed via an external release or object storage. Consider Git LFS or release assets for files larger than 100 MB.
+
+## Contribution Guidelines
+
+1. Fork the project and create a feature branch (`git checkout -b feature/my-update`).
+2. Keep notebooks tidy by clearing outputs before committing.
+3. Add or update tests under `tests/` where practical (see suggestions in `tests/README.md`).
+4. Submit a pull request describing your changes and any new dependencies.
 
 ## License
-This project is licensed under the **MIT License**. You are free to use, modify, and distribute the code as long as you comply with the terms specified in the LICENSE file.
 
-##
+Distributed under the MIT License. See [`LICENSE`](LICENSE) for details.
+
+## Acknowledgements
+
+- Built on top of open-source vision models from the Ultralytics and MiDaS communities.
+- Whisper transcription powered by OpenAI’s speech recognition models.
+
+---
+
+If you build something with VisionAid, we’d love to hear about it! Open an issue or discussion to share feedback and ideas.
 
 
 

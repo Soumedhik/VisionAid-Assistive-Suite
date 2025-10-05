@@ -1,0 +1,52 @@
+# Python cache and build artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.dll
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+
+# Jupyter notebooks
+.ipynb_checkpoints/
+
+# Streamlit
+.streamlit/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db
+
+# Model and data artifacts
+*.h5
+*.hdf5
+*.pb
+*.tflite
+*.onnx
+*.csv
+*.tsv
+*.zip
+*.tar
+*.tar.gz
+*.npz
+*.npy
+data/**
+!data/.gitkeep
+!data/models/.gitkeep
+
+# IDE settings
+.vscode/
+.idea/
